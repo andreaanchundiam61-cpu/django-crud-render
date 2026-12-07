@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<main class="container">
+    <div class="row">
+        <div class="col-md-4 offset-md-4 mt-5">
+            <form action="/tasks/create/" method="POST" class="card card-body p-4">
+                <h1 class="text-center mb-3" style="color: #5b21b6;">Crear tarea</h1>
+                {% if error %}
+                    <div class="alert alert-danger py-2">{{ error }}</div>
+                {% endif %}
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-lila w-100">Guardar</button>
+            </form>
+        </div>
+    </div>
+</main>
+{% endblock %}

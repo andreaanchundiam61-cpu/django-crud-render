@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+<main class="container">
+    <div class="row">
+        <div class="col-md-4 offset-md-4 mt-5">
+            <div class="card card-body">
+                <h1 class="mb-3" style="color: #5b21b6;">{{ task.title }}</h1>
+                {% if error %}
+                    <div class="alert alert-danger py-2">{{ error }}</div>
+                {% endif %}
+                <form method="POST">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-lila w-100">
+                        Actualizar
+                    </button>
+                </form>
+
+                <div class="d-flex gap-2 mt-4">
+                    <form action="{% url 'complete_task' task.id %}" method="POST" class="w-50">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-secondary w-100">
+                            Completar
+                        </button>
+                    </form>
+                    <form action="{% url 'delete_task' task.id %}" method="POST" class="w-50">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger w-100">
+                            Eliminar
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplicación CRUD con Django</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <style>
+        :root {
+            --lila-principal: #7c3aed;
+            --lila-oscuro: #5b21b6;
+            --lila-claro: #f3e8ff;
+            --rosa-suave: #fce7f3;
+            --rosa-medio: #fbcfe8;
+            --rosa-borde: #f472b6;
+            --rosa-fuerte: #db2777;
+        }
+
+        body {
+            background: linear-gradient(155deg, #fdf4ff 0%, #f5f3ff 50%, #fdf2f8 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        #stickman-bg {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .navbar-lila {
+            background: linear-gradient(90deg, var(--lila-oscuro) 0%, var(--lila-principal) 100%);
+            box-shadow: 0 4px 14px rgba(109, 40, 217, 0.25);
+        }
+
+        .navbar-lila .navbar-brand,
+        .navbar-lila .nav-link {
+            color: #ffffff !important;
+            font-weight: 500;
+            transition: transform 0.2s ease, color 0.2s ease;
+        }
+
+        .navbar-lila .nav-link:hover {
+            color: var(--lila-claro) !important;
+            transform: translateY(-1px);
+        }
+
+        @keyframes aparecerSuave {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card,
+        .list-group-item {
+            animation: aparecerSuave 0.45s ease-out both;
+        }
+
+        /* Todos los cuadros (Inicio, Crear tarea, Iniciar sesion, Registrarse, Detalle) en rosado */
+        .card {
+            background: linear-gradient(135deg, var(--rosa-suave) 0%, var(--rosa-medio) 100%);
+            border: 1.5px solid var(--rosa-borde);
+            border-left: 6px solid var(--rosa-fuerte);
+            border-radius: 14px;
+            color: #1f2937;
+            box-shadow: 0 10px 25px rgba(219, 39, 119, 0.14);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 14px 30px rgba(219, 39, 119, 0.22);
+        }
+
+        /* Cuadros de las tareas en rosado */
+        .list-group-item {
+            background: linear-gradient(135deg, var(--rosa-suave) 0%, var(--rosa-medio) 100%);
+            border: 1.5px solid var(--rosa-borde);
+            border-left: 6px solid var(--rosa-fuerte);
+            color: #1f2937;
+            box-shadow: 0 8px 20px rgba(219, 39, 119, 0.14);
+        }
+
+        .list-group-item-action {
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+        }
+
+        .list-group-item-action:hover {
+            background: linear-gradient(135deg, var(--rosa-medio) 0%, #f9a8d4 100%);
+            transform: translateY(-3px) scale(1.01);
+            border-color: #be185d;
+            box-shadow: 0 12px 24px rgba(219, 39, 119, 0.24);
+        }
+
+        .btn {
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-lila {
+            background-color: var(--lila-principal);
+            border-color: var(--lila-principal);
+            color: #fff;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+
+        .btn-lila:hover {
+            background-color: var(--lila-oscuro);
+            border-color: var(--lila-oscuro);
+            color: #fff;
+            box-shadow: 0 6px 16px rgba(124, 58, 237, 0.3);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .card,
+            .list-group-item,
+            .btn,
+            .navbar-lila .nav-link {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="stickman-bg"></canvas>
+
+    <nav class="navbar navbar-expand-lg navbar-lila navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">Barra de navegación</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Alternar navegación">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Inicio</a>
+                    </li>
+
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'tasks' %}">Tareas pendientes</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'tasks_completed' %}">Tareas completadas</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/tasks/create/">Crear tarea</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/logout">Cerrar sesión</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="/signup">Registrarse</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/signin">Iniciar sesión</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    {% block content %}
+    {% endblock %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script>
+        (function () {
+            const reducirMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            const canvas = document.getElementById("stickman-bg");
+            const ctx = canvas.getContext("2d");
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener("resize", resize);
+
+            const puntero = { x: -999, y: -999 };
+            window.addEventListener("mousemove", (e) => {
+                puntero.x = e.clientX;
+                puntero.y = e.clientY;
+            });
+
+            // Burbujas estilo bokeh multicolor en tonos pasteles
+            const coloresPasteles = [
+                { centro: "rgba(253, 186, 116, 0.55)", borde: "rgba(251, 146, 60, 0.35)" },
+                { centro: "rgba(125, 211, 252, 0.55)", borde: "rgba(56, 189, 248, 0.35)" },
+                { centro: "rgba(249, 168, 212, 0.55)", borde: "rgba(244, 114, 182, 0.35)" },
+                { centro: "rgba(134, 239, 172, 0.52)", borde: "rgba(74, 222, 128, 0.32)" },
+                { centro: "rgba(253, 224, 71, 0.52)",  borde: "rgba(250, 204, 21, 0.32)" },
+                { centro: "rgba(196, 181, 253, 0.55)", borde: "rgba(167, 139, 250, 0.35)" }
+            ];
+
+            const burbujas = Array.from({ length: 28 }, (_, i) => {
+                const paleta = coloresPasteles[i % coloresPasteles.length];
+                return {
+                    x: (i * 0.037 + 0.03) % 1,
+                    y: (i * 0.073 + 0.06) % 1,
+                    radio: 9 + (i % 5) * 6,
+                    velY: 0.00014 + (i % 4) * 0.00005,
+                    fase: i * 0.75,
+                    centro: paleta.centro,
+                    borde: paleta.borde
+                };
+            });
+
+            // Personas pasando caminando y saludando
+            const personajes = [
+                { x: 0.08, y: 0.76, vel: 0.00046,  escala: 1.00, fase: 0.0, saludaSiempre: false, color: "rgba(124, 58, 237, 0.34)" },
+                { x: 0.25, y: 0.84, vel: -0.00038, escala: 0.88, fase: 1.2, saludaSiempre: true,  color: "rgba(147, 51, 234, 0.32)" },
+                { x: 0.42, y: 0.74, vel: 0.00052,  escala: 0.94, fase: 2.1, saludaSiempre: false, color: "rgba(91, 33, 182, 0.34)" },
+                { x: 0.60, y: 0.86, vel: -0.00042, escala: 0.84, fase: 3.0, saludaSiempre: true,  color: "rgba(139, 92, 246, 0.35)" },
+                { x: 0.78, y: 0.77, vel: 0.00044,  escala: 0.98, fase: 4.1, saludaSiempre: false, color: "rgba(109, 40, 217, 0.33)" },
+                { x: 0.94, y: 0.83, vel: -0.00036, escala: 0.90, fase: 5.2, saludaSiempre: true,  color: "rgba(167, 139, 250, 0.38)" }
+            ];
+
+            function dibujarBurbujas(tiempo) {
+                for (const b of burbujas) {
+                    if (!reducirMovimiento) {
+                        b.y -= b.velY;
+                        if (b.y < -0.10) b.y = 1.10;
+                    }
+                    const bx = (b.x + Math.sin(tiempo * 0.0009 + b.fase) * 0.014) * canvas.width;
+                    const by = b.y * canvas.height;
+
+                    const gradiente = ctx.createRadialGradient(bx, by, b.radio * 0.1, bx, by, b.radio);
+                    gradiente.addColorStop(0, b.centro);
+                    gradiente.addColorStop(0.75, b.borde);
+                    gradiente.addColorStop(1, "rgba(255, 255, 255, 0)");
+
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(bx, by, b.radio, 0, Math.PI * 2);
+                    ctx.fillStyle = gradiente;
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            function dibujarPersona(p, tiempo) {
+                const px = p.x * canvas.width;
+                const sueloY = p.y * canvas.height;
+                const baseY = sueloY;
+
+                const distanciaCursor = Math.hypot(puntero.x - px, puntero.y - (sueloY - 35 * p.escala));
+                const cercaDelCursor = distanciaCursor < 110;
+
+                const s = p.escala;
+                const paso = reducirMovimiento ? 0 : Math.sin(tiempo * 0.0085 + p.fase);
+                const dir = p.vel >= 0 ? 1 : -1;
+
+                ctx.save();
+                ctx.strokeStyle = cercaDelCursor ? "rgba(91, 33, 182, 0.50)" : p.color;
+                ctx.fillStyle = cercaDelCursor ? "rgba(91, 33, 182, 0.32)" : p.color;
+                ctx.lineWidth = 3 * s;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+
+                // Sombra en el suelo
+                ctx.beginPath();
+                ctx.ellipse(px, sueloY + 2 * s, 16 * s, 4 * s, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Cabeza
+                const cabezaY = baseY - 52 * s;
+                ctx.beginPath();
+                ctx.arc(px, cabezaY, 10 * s, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Torso
+                const cuelloY = cabezaY + 10 * s;
+                const caderaY = baseY - 22 * s;
+                ctx.beginPath();
+                ctx.moveTo(px, cuelloY);
+                ctx.lineTo(px, caderaY);
+                ctx.stroke();
+
+                // Brazos: caminan o saludan
+                const hombroY = cuelloY + 5 * s;
+                const estaSaludando = !reducirMovimiento && (p.saludaSiempre || cercaDelCursor);
+
+                ctx.beginPath();
+                if (estaSaludando) {
+                    const movimientoSaludo = Math.sin(tiempo * 0.014 + p.fase) * 9 * s;
+                    ctx.moveTo(px, hombroY);
+                    ctx.lineTo(px + 14 * s * dir, hombroY - 14 * s + movimientoSaludo);
+                } else {
+                    ctx.moveTo(px, hombroY);
+                    ctx.lineTo(px + paso * 13 * s * dir, hombroY + 15 * s);
+                }
+                ctx.moveTo(px, hombroY);
+                ctx.lineTo(px - paso * 13 * s * dir, hombroY + 15 * s);
+                ctx.stroke();
+
+                // Piernas caminando
+                ctx.beginPath();
+                ctx.moveTo(px, caderaY);
+                ctx.lineTo(px - paso * 14 * s * dir, baseY);
+                ctx.moveTo(px, caderaY);
+                ctx.lineTo(px + paso * 14 * s * dir, baseY);
+                ctx.stroke();
+
+                ctx.restore();
+            }
+
+            function animar(tiempo) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                dibujarBurbujas(tiempo);
+
+                for (const p of personajes) {
+                    if (!reducirMovimiento) {
+                        p.x += p.vel;
+                        if (p.x > 1.08) p.x = -0.08;
+                        if (p.x < -0.08) p.x = 1.08;
+                    }
+                    dibujarPersona(p, tiempo);
+                }
+
+                requestAnimationFrame(animar);
+            }
+
+            requestAnimationFrame(animar);
+        })();
+    </script>
+</body>
+</html>
