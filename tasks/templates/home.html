@@ -1,19 +1,117 @@
 {% extends 'base.html' %}
+{% load static %}
+
 {% block content %}
 <main class="container py-5">
-    <section class="card card-body p-4 p-md-5">
-        <h1 class="display-3 text-center fw-semibold mb-3" style="color: #5b21b6;">Aplicación Django</h1>
-        <p class="text-center text-muted fs-5 mx-auto mb-4" style="max-width: 680px;">
-            Organiza tus actividades diarias, crea nuevas tareas, marca las que ya completaste y mantén todo bajo control desde un solo lugar.
+    <!-- Encabezado principal de la aplicacion -->
+    <section class="card card-body p-4 mb-4 text-center">
+        <h1 class="display-6 fw-bold mb-2" style="color: #065f46;">Sistema de Gestión de Tareas</h1>
+        <p class="mb-3">
+            Proyecto desarrollado en <strong>Django</strong> para registrar, organizar y dar seguimiento a tareas pendientes y completadas.
         </p>
-        <div class="text-center d-flex justify-content-center gap-3 flex-wrap">
-            <a class="btn btn-outline-secondary px-4 py-2" style="border-color: #7c3aed; color: #5b21b6;" href="/signin/">
-                Iniciar sesión
-            </a>
-            <a class="btn btn-lila px-4 py-2" href="/signup/">
-                Registrarse
-            </a>
-        </div>
+        {% if not user.is_authenticated %}
+            <div class="d-flex justify-content-center gap-2">
+                <a class="btn btn-lila px-4" href="/signin/">Iniciar sesión</a>
+                <a class="btn btn-outline-dark px-4" href="/signup/">Registrarse</a>
+            </div>
+        {% else %}
+            <div>
+                <a class="btn btn-lila px-4" href="{% url 'tasks' %}">Ir a mis tareas pendientes</a>
+            </div>
+        {% endif %}
     </section>
+
+    <!-- Dos tarjetas verticales de perfil estilo columna -->
+    <div class="row g-4 justify-content-center">
+        <!-- PERSONA 1 -->
+        <div class="col-md-6 col-lg-5">
+            <div class="perfil-sidebar">
+                <div class="text-center">
+                    <img src="{% static 'img/foto1.jpg' %}" alt="Ana Gabriela Galindo Anchundia">
+                    <h4 class="fw-bold mt-3 mb-1">Ana Gabriela Galindo Anchundia</h4>
+                    <p class="small text-light opacity-75 mb-0">Estudiante de Tecnologías de la Información</p>
+                </div>
+
+                <div class="perfil-titulo-seccion">Datos personales y contacto</div>
+                <div class="perfil-item">
+                    <i class="bi bi-person-vcard-fill"></i>
+                    <span><strong>ID:</strong> 1314929918</span>
+                </div>
+                <div class="perfil-item">
+                    <i class="bi bi-calendar-event-fill"></i>
+                    <span><strong>Fecha de nacimiento:</strong> 30 de mayo de 1998</span>
+                </div>
+                <div class="perfil-item">
+                    <i class="bi bi-cake2-fill"></i>
+                    <span><strong>Edad:</strong> 28 años</span>
+                </div>
+                <div class="perfil-item">
+                    <i class="bi bi-mortarboard-fill"></i>
+                    <span><strong>Estudia en:</strong> Universidad Laica Eloy Alfaro de Manabí</span>
+                </div>
+                <div class="perfil-item">
+                    <i class="bi bi-geo-alt-fill"></i>
+                    <span><strong>Dirección:</strong> Calle 322 Avenida 204</span>
+                </div>
+
+                <div class="perfil-titulo-seccion">Resumen de habilidades</div>
+                <div class="habilidad-fila">
+                    <span class="puntos"><span class="punto-lleno">●●●●</span></span>
+                    <span>Desarrollo Web con Django</span>
+                </div>
+                <div class="habilidad-fila">
+                    <span class="puntos"><span class="punto-lleno">●●●</span><span class="punto-vacio">●</span></span>
+                    <span>Bases de Datos SQL</span>
+                </div>
+                <div class="habilidad-fila">
+                    <span class="puntos"><span class="punto-lleno">●●●</span><span class="punto-vacio">●</span></span>
+                    <span>Diseño de Interfaces</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- PERSONA 2 -->
+        <div class="col-md-6 col-lg-5">
+            <div class="perfil-sidebar">
+                <div class="text-center">
+                    <img src="{% static 'img/foto2.jpg' %}" alt="Anchundia Delgado Damaris Monserrate">
+                    <h4 class="fw-bold mt-3 mb-1">Anchundia Delgado Damaris Monserrate</h4>
+                    <p class="small text-light opacity-75 mb-0">Estudiante Universitaria</p>
+                </div>
+
+                <div class="perfil-titulo-seccion">Datos personales y contacto</div>
+                <div class="perfil-item">
+                    <i class="bi bi-person-vcard-fill"></i>
+                    <span><strong>ID:</strong> 1317215463</span>
+                </div>
+                <div class="perfil-item">
+                    <i class="bi bi-calendar-event-fill"></i>
+                    <span><strong>Fecha de nacimiento:</strong> 24 de febrero de 2005</span>
+                </div>
+                <div class="perfil-item">
+                    <i class="bi bi-cake2-fill"></i>
+                    <span><strong>Edad:</strong> 21 años</span>
+                </div>
+                <div class="perfil-item">
+                    <i class="bi bi-geo-alt-fill"></i>
+                    <span><strong>Vive en:</strong> Montecristi</span>
+                </div>
+
+                <div class="perfil-titulo-seccion">Resumen de habilidades</div>
+                <div class="habilidad-fila">
+                    <span class="puntos"><span class="punto-lleno">●●●●</span></span>
+                    <span>Gestión de proyectos</span>
+                </div>
+                <div class="habilidad-fila">
+                    <span class="puntos"><span class="punto-lleno">●●●</span><span class="punto-vacio">●</span></span>
+                    <span>Trabajo en equipo</span>
+                </div>
+                <div class="habilidad-fila">
+                    <span class="puntos"><span class="punto-lleno">●●●</span><span class="punto-vacio">●</span></span>
+                    <span>Organización y análisis</span>
+                </div>
+            </div>
+        </div>
+    </div>
 </main>
 {% endblock %}
