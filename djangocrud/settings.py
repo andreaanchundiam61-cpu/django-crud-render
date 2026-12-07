@@ -38,7 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'tasks'
+    'tasks',
 ]
 
 MIDDLEWARE = [
@@ -120,29 +120,10 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
-LOGIN_URL = "/signin"
+LOGIN_URL = '/signin'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-
-import os
-
-# Cambia DEBUG a False para producción (o usa variable de entorno)
-DEBUG = False
-
-# Permite el acceso desde cualquier dominio de Render o PythonAnywhere
-ALLOWED_HOSTS = ['*']
-
-# Busca MIDDLEWARE y agrega WhiteNoise justo debajo de SecurityMiddleware:
-MIDDLEWARE = [
-    'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',  # <--- AGREGA ESTA LÍNEA
-    'django.contrib.sessions.middleware.SessionMiddleware',
-    # ... el resto déjalo igual
-]
-
-# Al final del archivo settings.py, agrega donde se guardarán los archivos estáticos:
-STATIC_URL = 'static/'
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
